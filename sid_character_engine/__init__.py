@@ -6,6 +6,13 @@ validation, and manifest/genome hashing byte-identical to the render
 adapters' consumption side.
 """
 
+from .avatar import (
+    AvatarFrame,
+    avatar_capabilities,
+    iter_avatar_frames,
+    placeholder_svg,
+    render_avatar_frame,
+)
 from .genome import (
     AGE_FLOOR,
     CONTRACT_VERSION,
@@ -32,6 +39,11 @@ __all__ = [
     "SCHEMA_VERSION",
     "CanonicalGenome",
     "GenomeError",
+    "AvatarFrame",
+    "avatar_capabilities",
+    "iter_avatar_frames",
+    "placeholder_svg",
+    "render_avatar_frame",
     "build_genome",
     "canonical_json_bytes",
     "compute_genome_hash",

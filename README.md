@@ -74,3 +74,30 @@ Standard library only — no third-party dependencies, no network access.
 `tests/test_hash_parity.py` recomputes expected hashes independently of
 the library (hand-written canonical strings + hashlib) so any drift from
 the render-adapters definition fails loudly.
+
+
+## Avatar presentation (Access layers — Presentation)
+
+For calls where the avatar is the remote video track (WebRTC today,
+reusable on mesh/SIP video): frames + capability flag from the genome.
+
+```python
+from sid_character_engine import avatar_capabilities, iter_avatar_frames
+
+caps = avatar_capabilities(genome)   # check before putting video on the wire
+for frame in iter_avatar_frames(genome, 30):   # static placeholder stream
+    track.push(frame.data, frame.content_type)
+```
+
+- **No renderer bound:** `caps["available"] is False`, `mode="placeholder-static"`.
+  Frames are deterministic SVG placeholders (genome-hash colours + sid
+  label, marked "PLACEHOLDER (not a reconstruction)"). The consumer may
+  show them as the track or fall back to audio-only — it must not
+  present them as a reconstructed likeness.
+- **Renderer bound:** pass `renderer=...` (any callable
+  `(genome_dict, width, height, frame_index) -> AvatarFrame`, optionally
+  exposing `content_type`); capability flips to `available=True`,
+  `mode="renderer"`. Supplying a reconstruction renderer is the future
+  character-engine license decision — this package supplies none.
+- Presentation only: rendering mints nothing, publishes nothing, and
+  never alters the genome or identity.
