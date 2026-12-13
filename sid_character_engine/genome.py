@@ -26,6 +26,12 @@ Design rules (mirroring the consumption contract):
 - Adapters compare ``manifest_hash``; they never recompute it. Stamping
   (setting a correct ``manifest_hash``) is this producer's job —
   see :func:`finalize_genome`.
+- Export/import (handoff §25/§48): :func:`export_genome` emits the stamped
+  genome as deterministic canonical JSON; :func:`import_genome` parses,
+  validates and *verifies* the manifest hash (fail closed), preserving
+  every section — asset references included — verbatim. Export/import
+  here moves the genome document only: it mints nothing and publishes
+  nothing (both stay gatekeeper-authorized, spec §51).
 """
 from __future__ import annotations
 
@@ -180,6 +186,38 @@ class CanonicalGenome:
 def load_genome(data: Mapping[str, Any]) -> CanonicalGenome:
     """Validate a genome document and return the canonical view."""
     return CanonicalGenome(raw=validate_genome(data))
+
+
+def export_genome(genome: CanonicalGenome | Mapping[str, Any]) -> str:
+    """Serialize a stamped genome to deterministic canonical JSON text.
+
+    Accepts a :class:`CanonicalGenome` or a raw mapping (validated and
+    stamped first). The output is byte-identical for equal documents
+    regardless of input key order — export is a pure function of content.
+    """
+    doc = genome.to_dict() if isinstance(genome, CanonicalGenome) else finalize_genome(genome)
+    return canonical_json_bytes(doc).decode("utf-8")
+
+
+def import_genome(text: str) -> CanonicalGenome:
+    """Parse an exported genome, validate it, and verify its integrity.
+
+    Fail closed: non-JSON, structurally invalid, unstamped, or
+    hash-mismatched documents raise :class:`GenomeError`. All sections —
+    including asset references (reference-sheet hashes, renderer
+    bindings, unknown passthrough sections) — are preserved verbatim,
+    so a verified import re-exports to the identical document.
+    """
+    try:
+        data = json.loads(text)
+    except (json.JSONDecodeError, TypeError) as exc:
+        raise GenomeError(f"exported genome is not valid JSON: {exc}") from exc
+    genome = load_genome(data)
+    if genome.manifest_hash is None:
+        raise GenomeError("imported genome carries no manifest_hash; refusing unstamped document")
+    if not verify_manifest_hash(genome.raw):
+        raise GenomeError("manifest_hash does not match the genome manifest; refusing tampered import")
+    return genome
 
 
 def build_genome(data: Mapping[str, Any]) -> CanonicalGenome:

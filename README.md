@@ -49,6 +49,21 @@ genome.genome_hash    # what adapters embed/bind
 
 A stamped minimal example lives at `examples/example-genome.json`.
 
+## Export / import (Phase 6 groundwork, handoff §25/§48)
+
+```python
+from sid_character_engine import export_genome, import_genome
+
+text = export_genome(genome)   # deterministic canonical JSON, stamped
+back = import_genome(text)     # validates + verifies manifest_hash, fail-closed
+```
+
+Import refuses unstamped or hash-mismatched documents, and preserves every
+section verbatim — asset references (reference-sheet hashes, renderer
+bindings, unknown passthrough sections) included. This moves the genome
+*document* only: it mints nothing and publishes nothing, both of which
+remain gatekeeper-authorized (spec §51).
+
 ## Run the tests
 
 ```bash
