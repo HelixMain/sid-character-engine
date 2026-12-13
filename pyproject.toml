@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sid-character-engine"
+version = "0.1.0"
+description = "Canonical character genome producer for SID: renderer-independent genome model, validation, and v1 manifest/genome hashing."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+# Deliberately empty: standard library only, offline.
+dependencies = []
+
+[tool.setuptools.packages.find]
+include = ["sid_character_engine*"]

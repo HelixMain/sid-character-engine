@@ -1,0 +1,36 @@
+{
+  "age": 34,
+  "behavior": {
+    "temperament": "calm"
+  },
+  "body": {
+    "build": "athletic",
+    "height_cm": 178
+  },
+  "face": {
+    "eyes": {
+      "color": "green",
+      "spacing": "wide"
+    },
+    "jaw": "square"
+  },
+  "geometry": {
+    "format": "vrm-1.0"
+  },
+  "hair": {
+    "color": "auburn",
+    "style": "shoulder-length"
+  },
+  "manifest_hash": "63185222626b685572ac3c3fc6f2d5c4bc7427fc3e4e398852332a43ab4473c6",
+  "schema_version": "sid-character-genome/1.0",
+  "sid": "did:sid:example-character-1",
+  "skin": {
+    "tone": "fair"
+  },
+  "verification_thresholds": {
+    "auraceface": 0.4
+  },
+  "voice": {
+    "pitch": "baritone"
+  }
+}

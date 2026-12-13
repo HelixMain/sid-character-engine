@@ -1,0 +1,41 @@
+"""sid-character-engine — canonical character genome producer for SID.
+
+Implements the producer side of the settled v1 genome contract
+(sid-render-adapters/docs/genome-contract.md): genome model +
+validation, and manifest/genome hashing byte-identical to the render
+adapters' consumption side.
+"""
+
+from .genome import (
+    AGE_FLOOR,
+    CONTRACT_VERSION,
+    SCHEMA_VERSION,
+    CanonicalGenome,
+    GenomeError,
+    build_genome,
+    canonical_json_bytes,
+    compute_genome_hash,
+    compute_manifest_hash,
+    finalize_genome,
+    load_genome,
+    validate_genome,
+    verify_manifest_hash,
+)
+
+__version__ = "0.1.0"
+
+__all__ = [
+    "AGE_FLOOR",
+    "CONTRACT_VERSION",
+    "SCHEMA_VERSION",
+    "CanonicalGenome",
+    "GenomeError",
+    "build_genome",
+    "canonical_json_bytes",
+    "compute_genome_hash",
+    "compute_manifest_hash",
+    "finalize_genome",
+    "load_genome",
+    "validate_genome",
+    "verify_manifest_hash",
+]
