@@ -9,8 +9,13 @@ description = "Canonical character genome producer for SID: renderer-independent
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.11"
-# Deliberately empty: standard library only, offline.
+# Core deliberately stdlib-only, offline. The RGB video-track source
+# (AvatarFrameSource.next_frame) needs numpy — opt in via [video];
+# importing sid_character_engine never requires it.
 dependencies = []
+
+[project.optional-dependencies]
+video = ["numpy"]
 
 [tool.setuptools.packages.find]
 include = ["sid_character_engine*"]

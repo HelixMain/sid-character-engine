@@ -101,3 +101,21 @@ for frame in iter_avatar_frames(genome, 30):   # static placeholder stream
   character-engine license decision — this package supplies none.
 - Presentation only: rendering mints nothing, publishes nothing, and
   never alters the genome or identity.
+
+
+### RGB video-track source (Agent-Voice `next_frame` contract)
+
+```python
+from sid_character_engine import make_avatar_frame_source
+
+source = make_avatar_frame_source(genome)   # or renderer=<callable>
+frame = source.next_frame(width, height, pts, fps)  # ndarray (h, w, 3) uint8 RGB
+```
+
+Register via Agent-Voice's `register_avatar_source(source)` or
+`AGENT_VOICE_AVATAR_SOURCE="sid_character_engine:make_avatar_frame_source"`
+bound to a genome by the caller. Placeholder mode returns a static,
+deterministic raster (hash-derived colours; identical for every pts) —
+presence, not likeness. Renderer mode accepts only raw RGB24 frames
+(`RAW_RGB_CONTENT_TYPE`); other encodings fail closed. numpy is the
+optional `video` extra — the core package remains stdlib-only.

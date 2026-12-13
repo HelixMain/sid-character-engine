@@ -30,10 +30,13 @@ from xml.sax.saxutils import escape
 from .genome import CanonicalGenome, GenomeError, load_genome, verify_manifest_hash
 
 __all__ = [
+    "RAW_RGB_CONTENT_TYPE",
     "AvatarFrame",
+    "AvatarFrameSource",
     "Renderer",
     "avatar_capabilities",
     "iter_avatar_frames",
+    "make_avatar_frame_source",
     "placeholder_svg",
     "render_avatar_frame",
 ]
@@ -42,6 +45,11 @@ __all__ = [
 Renderer = Callable[[dict[str, Any], int, int, int], "AvatarFrame"]
 
 PLACEHOLDER_CONTENT_TYPE = "image/svg+xml"
+
+#: Renderer frames in this format feed the RGB video-track source directly:
+#: raw bytes, row-major RGB24, exactly width*height*3 bytes. Anything else
+#: (PNG/SVG/…) is refused rather than fake-decoded.
+RAW_RGB_CONTENT_TYPE = "application/x-rgb24"
 
 
 @dataclass(frozen=True)
@@ -173,3 +181,80 @@ def iter_avatar_frames(genome: CanonicalGenome | Mapping[str, Any], count: int,
         raise GenomeError("frame count must be non-negative")
     for i in range(count):
         yield render_avatar_frame(genome, width, height, i, renderer=renderer)
+
+
+class AvatarFrameSource:
+    """RGB frame source for a video track consumer (Agent-Voice contract).
+
+    ``next_frame(width, height, pts, fps)`` returns an ndarray of shape
+    ``(height, width, 3)``, dtype uint8, RGB — or raises. Placeholder
+    mode (no renderer bound): a deterministic static raster derived from
+    the genome hash (background + disc + label band), identical for
+    every pts — a labelled placeholder presence frame, never a claimed
+    reconstruction. Renderer mode: the renderer must return raw RGB24
+    frames (``RAW_RGB_CONTENT_TYPE``); other encodings fail closed
+    (no silent transcode, no fabricated pixels).
+
+    numpy is an optional dependency (``sid-character-engine[video]``);
+    the core package stays stdlib-only and this class only imports
+    numpy inside :meth:`next_frame`.
+    """
+
+    def __init__(self, genome: CanonicalGenome | Mapping[str, Any],
+                 *, renderer: Renderer | None = None) -> None:
+        self._genome = _coerce(genome)
+        self._renderer = renderer
+
+    @property
+    def genome_hash(self) -> str:
+        return self._genome.genome_hash
+
+    def next_frame(self, width: int, height: int, pts: int = 0, fps: int = 30):
+        """Next RGB frame as an ndarray ``(height, width, 3)`` uint8."""
+        if width <= 0 or height <= 0:
+            raise GenomeError("frame dimensions must be positive")
+        if pts < 0:
+            raise GenomeError("pts must be non-negative")
+        try:
+            import numpy as np
+        except ImportError as exc:  # core package stays stdlib-only
+            raise GenomeError(
+                "numpy is required for RGB video frames; "
+                "install sid-character-engine[video]"
+            ) from exc
+        if self._renderer is not None:
+            frame = render_avatar_frame(self._genome, width, height, pts,
+                                        renderer=self._renderer)
+            if frame.content_type != RAW_RGB_CONTENT_TYPE or \
+                    len(frame.data) != width * height * 3:
+                raise GenomeError(
+                    "renderer frames for the video track must be raw RGB24 "
+                    f"({RAW_RGB_CONTENT_TYPE}, width*height*3 bytes); got "
+                    f"{frame.content_type} ({len(frame.data)} bytes) — "
+                    "refusing to fake-decode"
+                )
+            return np.frombuffer(frame.data, dtype=np.uint8).reshape(
+                height, width, 3).copy()
+        # Placeholder raster: hash-derived colours, static for all pts.
+        h = self._genome.genome_hash
+        bg = np.array([int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)],
+                      dtype=np.uint8)
+        fg = np.array([int(h[6:8], 16), int(h[8:10], 16), int(h[10:12], 16)],
+                      dtype=np.uint8)
+        arr = np.empty((height, width, 3), dtype=np.uint8)
+        arr[:, :] = bg
+        yy, xx = np.mgrid[0:height, 0:width]
+        radius = max(1, min(width, height) // 4)
+        disc = (xx - width // 2) ** 2 + (yy - height // 2) ** 2 <= radius ** 2
+        arr[disc] = fg
+        band_h = max(1, height // 12)
+        arr[height - 2 * band_h:height - band_h, :] = fg  # label band
+        return arr
+
+    __call__ = next_frame
+
+
+def make_avatar_frame_source(genome: CanonicalGenome | Mapping[str, Any],
+                             *, renderer: Renderer | None = None) -> AvatarFrameSource:
+    """Bind a genome to a video-track frame source (see AvatarFrameSource)."""
+    return AvatarFrameSource(genome, renderer=renderer)

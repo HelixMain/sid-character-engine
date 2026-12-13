@@ -8,6 +8,9 @@ adapters' consumption side.
 
 from .avatar import (
     AvatarFrame,
+    AvatarFrameSource,
+    RAW_RGB_CONTENT_TYPE,
+    make_avatar_frame_source,
     avatar_capabilities,
     iter_avatar_frames,
     placeholder_svg,
@@ -40,6 +43,9 @@ __all__ = [
     "CanonicalGenome",
     "GenomeError",
     "AvatarFrame",
+    "AvatarFrameSource",
+    "RAW_RGB_CONTENT_TYPE",
+    "make_avatar_frame_source",
     "avatar_capabilities",
     "iter_avatar_frames",
     "placeholder_svg",
