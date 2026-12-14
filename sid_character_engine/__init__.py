@@ -39,6 +39,19 @@ from .formats import (
     formats_for,
     require_implemented,
 )
+from .voice_dna import (
+    VOICE_DNA_SCHEMA,
+    VOICE_SOURCES,
+    MissingVoiceReference,
+    VoiceDNA,
+    VoiceDNAError,
+    VoiceProvenance,
+    VoiceProvenanceError,
+    VoiceReference,
+    VoiceReferenceRegistry,
+    bind_voice_dna,
+    declared_voice_profile,
+)
 from .parameters import (
     CANONICAL_PARAMETERS,
     KINDS,

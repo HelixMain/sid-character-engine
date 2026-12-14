@@ -31,11 +31,16 @@ Rules:
 
 ## Render coverage today (generated, not prose)
 
-Both current adapters (FLUX still lane, Z-Image draft lane) honour 12 of 14
-appearance parameters through their prompt lane and none of the personality,
-voice or animation parameters — each refused one is reported, not dropped. The
-numbers come from `docs/support-matrix.json` in `sid-render-adapters`, which is
-generated from adapter code and checked byte-for-byte in tests:
+Both current adapters honour all 12 prompt-lane appearance parameters. Of the
+personality group, FLUX maps `energy` (presence wording) and `formality`
+(attire/bearing wording); Z-Image, which renders a neutral expression only,
+maps `formality` alone. `temperament` and `humour` are refused by name by every
+still lane, and so is every `voice.*` parameter: voice is audio DNA, bound as a
+reference with provenance by `voice_dna` (see `docs/voice-dna.md`), never
+rendered as pixels. Declared totals: FLUX 14 of 28, Z-Image 13 of 28.
+
+The numbers come from `docs/support-matrix.json` in `sid-render-adapters`, which
+is generated from adapter code and checked byte-for-byte in tests:
 
 ```sh
 cd ../sid-render-adapters
@@ -44,4 +49,6 @@ python3 -m sid_render_adapters.capabilities --check docs/support-matrix.json
 
 Widening coverage (for example an animation-capable video adapter) changes the
 adapter's declared `supported_parameters`; the matrix changes with it, and the
-parity test fails until this document's counts agree.
+parity test fails until this document's counts agree. A parameter added to this
+registry appears in every adapter's matrix row as refused with a reason, so a
+new trait can never be silently omitted.
