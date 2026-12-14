@@ -41,6 +41,8 @@ import re
 from dataclasses import dataclass
 from typing import Any, Mapping
 
+from .formats import DEFAULT_EXPORT_FORMAT, require_implemented
+
 CONTRACT_VERSION = "sid-render-adapters/genome-contract/1.0"
 SCHEMA_VERSION = "sid-character-genome/1.0"
 AGE_FLOOR = 20
@@ -188,18 +190,26 @@ def load_genome(data: Mapping[str, Any]) -> CanonicalGenome:
     return CanonicalGenome(raw=validate_genome(data))
 
 
-def export_genome(genome: CanonicalGenome | Mapping[str, Any]) -> str:
+def export_genome(
+    genome: CanonicalGenome | Mapping[str, Any],
+    fmt: str = DEFAULT_EXPORT_FORMAT,
+) -> str:
     """Serialize a stamped genome to deterministic canonical JSON text.
 
     Accepts a :class:`CanonicalGenome` or a raw mapping (validated and
     stamped first). The output is byte-identical for equal documents
     regardless of input key order — export is a pure function of content.
+
+    ``fmt`` must be an implemented format (see :mod:`formats`); a format
+    declared but not implemented raises :class:`GenomeError` naming the
+    implemented ones, so no half-document is ever produced.
     """
+    require_implemented(fmt)
     doc = genome.to_dict() if isinstance(genome, CanonicalGenome) else finalize_genome(genome)
     return canonical_json_bytes(doc).decode("utf-8")
 
 
-def import_genome(text: str) -> CanonicalGenome:
+def import_genome(text: str, fmt: str = DEFAULT_EXPORT_FORMAT) -> CanonicalGenome:
     """Parse an exported genome, validate it, and verify its integrity.
 
     Fail closed: non-JSON, structurally invalid, unstamped, or
@@ -208,6 +218,7 @@ def import_genome(text: str) -> CanonicalGenome:
     bindings, unknown passthrough sections) — are preserved verbatim,
     so a verified import re-exports to the identical document.
     """
+    require_implemented(fmt)
     try:
         data = json.loads(text)
     except (json.JSONDecodeError, TypeError) as exc:
