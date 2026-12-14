@@ -39,6 +39,21 @@ from .formats import (
     formats_for,
     require_implemented,
 )
+from .parameters import (
+    CANONICAL_PARAMETERS,
+    KINDS,
+    MANAGED_ROOTS,
+    PARAMETER_GROUPS,
+    PARAMETERS_BY_ID,
+    CanonicalParameter,
+    extract_parameters,
+    get_parameter,
+    parameter_ids,
+    parameters_by_group,
+    present_parameter_ids,
+    unmapped_parameter_paths,
+    validate_parameters,
+)
 from .genome import (
     AGE_FLOOR,
     CONTRACT_VERSION,
@@ -61,7 +76,20 @@ __version__ = "0.1.0"
 
 __all__ = [
     "AGE_FLOOR",
+    "CANONICAL_PARAMETERS",
     "CONTRACT_VERSION",
+    "CanonicalParameter",
+    "KINDS",
+    "MANAGED_ROOTS",
+    "PARAMETER_GROUPS",
+    "PARAMETERS_BY_ID",
+    "extract_parameters",
+    "get_parameter",
+    "parameter_ids",
+    "parameters_by_group",
+    "present_parameter_ids",
+    "unmapped_parameter_paths",
+    "validate_parameters",
     "CompatibilityReport",
     "LATEST_CONTRACT_VERSION",
     "LATEST_CORE_FORMAT",
