@@ -16,6 +16,19 @@ from .avatar import (
     placeholder_svg,
     render_avatar_frame,
 )
+from .compat import (
+    LATEST_CONTRACT_VERSION,
+    LATEST_CORE_FORMAT,
+    LATEST_GENOME_SCHEMA,
+    SUPPORTED_CORE_FORMATS,
+    CompatibilityReport,
+    UnsupportedVersionError,
+    check_compatibility,
+    check_contract_version,
+    check_genome_schema,
+    check_sid_format,
+    supported_versions,
+)
 from .formats import (
     DEFAULT_EXPORT_FORMAT,
     DECLARED_NOT_IMPLEMENTED,
@@ -49,6 +62,17 @@ __version__ = "0.1.0"
 __all__ = [
     "AGE_FLOOR",
     "CONTRACT_VERSION",
+    "CompatibilityReport",
+    "LATEST_CONTRACT_VERSION",
+    "LATEST_CORE_FORMAT",
+    "LATEST_GENOME_SCHEMA",
+    "SUPPORTED_CORE_FORMATS",
+    "UnsupportedVersionError",
+    "check_compatibility",
+    "check_contract_version",
+    "check_genome_schema",
+    "check_sid_format",
+    "supported_versions",
     "DECLARED_NOT_IMPLEMENTED",
     "DEFAULT_EXPORT_FORMAT",
     "IMPLEMENTED",
