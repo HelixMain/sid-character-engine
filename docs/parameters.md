@@ -37,7 +37,17 @@ personality group, FLUX maps `energy` (presence wording) and `formality`
 maps `formality` alone. `temperament` and `humour` are refused by name by every
 still lane, and so is every `voice.*` parameter: voice is audio DNA, bound as a
 reference with provenance by `voice_dna` (see `docs/voice-dna.md`), never
-rendered as pixels. Declared totals: FLUX 14 of 28, Z-Image 13 of 28.
+rendered as pixels.
+
+Of the animation group, both still lanes map `posture` (a frame can show a
+stance). `gait`, `gesture_set`, `idle_motion`, `expression_range` and
+`blink_rate` need time: no current adapter declares a field for them, so they
+are refused by name and listed in the render matrix under
+`parameters.unsupported_by_all` until a video lane maps them.
+
+Declared totals: FLUX 15 of 28 (appearance 12/14, personality 2/4, voice 0/4,
+animation 1/6), Z-Image 14 of 28 (appearance 12/14, personality 1/4, voice 0/4,
+animation 1/6).
 
 The numbers come from `docs/support-matrix.json` in `sid-render-adapters`, which
 is generated from adapter code and checked byte-for-byte in tests:
